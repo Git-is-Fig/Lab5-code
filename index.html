@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтернет-магазин електроніки (Lab 5)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">📱 TechShop</div>
+        <button class="cart-btn" onclick="shop.openCart()">
+            🛒 Кошик
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h3>Фільтри</h3>
+            
+            <div class="filter-group">
+                <label>Пошук за назвою:</label>
+                <input type="text" id="searchInput" placeholder="Введіть назву товару">
+            </div>
+
+            <div class="filter-group">
+                <label>Категорія:</label>
+                <select id="categoryFilter">
+                    <option value="">Всі категорії</option>
+                    <option value="Смартфони">Смартфони</option>
+                    <option value="Ноутбуки">Ноутбуки</option>
+                    <option value="Планшети">Планшети</option>
+                    <option value="Навушники">Навушники</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Ціна (грн):</label>
+                <div class="price-inputs">
+                    <input type="number" id="minPrice" placeholder="Від">
+                    <span>-</span>
+                    <input type="number" id="maxPrice" placeholder="До">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Бренд:</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="brandApple" value="Apple">
+                    <label for="brandApple">Apple</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="brandSamsung" value="Samsung">
+                    <label for="brandSamsung">Samsung</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="brandXiaomi" value="Xiaomi">
+                    <label for="brandXiaomi">Xiaomi</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="brandAsus" value="Asus">
+                    <label for="brandAsus">Asus</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="brandSony" value="Sony">
+                    <label for="brandSony">Sony</label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Наявність:</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="inStockFilter">
+                    <label for="inStockFilter">Тільки в наявності</label>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="controls">
+                <div class="result-count" id="resultCount">Знайдено товарів: 0</div>
+                <select class="sort-select" id="sortSelect">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price-asc">Ціна: від дешевих</option>
+                    <option value="price-desc">Ціна: від дорогих</option>
+                    <option value="rating">За рейтингом</option>
+                    <option value="name">За назвою</option>
+                </select>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+        </main>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="shop.closeProductModal()">&times;</span>
+            <div id="productDetail"></div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="shop.closeCart()">&times;</span>
+            <h2>Ваш кошик</h2>
+            <div id="cartContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js">
+    </script>
+</body>
+</html>
