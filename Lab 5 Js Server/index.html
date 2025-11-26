@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтернет-магазин електроніки</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #80c241;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .cart-btn {
+            background-color: white;
+            color: #80c241;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .cart-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ff6b00;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            display: flex;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .filter-group input[type="text"],
+        .filter-group input[type="number"],
+        .filter-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-group input {
+            margin-right: 8px;
+        }
+
+        .price-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .price-inputs input {
+            width: 100px;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .controls {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sort-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            min-height: 40px;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .product-rating {
+            color: #ffa500;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .product-reviews {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .product-card:hover .extra-info {
+            max-height: 200px;
+            opacity: 1;
+        }
+
+        .extra-info {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.3s, opacity 0.3s;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .extra-info p {
+            margin-bottom: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .product-detail {
+            display: flex;
+            gap: 30px;
+        }
+
+        .product-detail-image {
+            width: 300px;
+            height: 300px;
+            object-fit: contain;
+        }
+
+        .product-detail-info {
+            flex: 1;
+        }
+
+        .product-detail-info h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .add-to-cart-btn {
+            background-color: #80c241;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #6fa835;
+        }
+
+        .cart-items {
+            margin-top: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #80c241;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background-color: #ff6b00;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            background-color: #e55b00;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #333;
+            text-align: right;
+        }
+
+        .cart-total h3 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .checkout-btn {
+            background-color: #80c241;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .checkout-btn:hover {
+            background-color: #6fa835;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .result-count {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #ff0000;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">📱 TechShop</div>
+        <button class="cart-btn" onclick="shop.openCart()">
+            🛒 Кошик
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h3>Фільтри</h3>
+            
+            <div class="filter-group">
+                <label>Пошук за назвою:</label>
+                <input type="text" id="searchInput" placeholder="Введіть назву товару">
+            </div>
+
+            <div class="filter-group">
+                <label>Категорія:</label>
+                <select id="categoryFilter">
+                    <option value="">Всі категорії</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Ціна (грн):</label>
+                <div class="price-inputs">
+                    <input type="number" id="minPrice" placeholder="Від">
+                    <span>-</span>
+                    <input type="number" id="maxPrice" placeholder="До">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Бренд:</label>
+                <div id="brandsContainer"></div>
+            </div>
+
+            <div class="filter-group">
+                <label>Наявність:</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="inStockFilter">
+                    <label for="inStockFilter">Тільки в наявності</label>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="controls">
+                <div class="result-count" id="resultCount">Завантаження...</div>
+                <select class="sort-select" id="sortSelect">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price-asc">Ціна: від дешевих</option>
+                    <option value="price-desc">Ціна: від дорогих</option>
+                    <option value="rating">За рейтингом</option>
+                    <option value="name">За назвою</option>
+                </select>
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+                <div class="loading">Завантаження товарів...</div>
+            </div>
+        </main>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="shop.closeProductModal()">&times;</span>
+            <div id="productDetail"></div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="shop.closeCart()">&times;</span>
+            <h2>Ваш кошик</h2>
+            <div id="cartContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let shop;
+
+        // Клас для роботи з API через AJAX
+        class ApiService {
+            constructor(baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+
+            async get(endpoint) {
+                try {
+                    const response = await fetch(`${this.baseUrl}${endpoint}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('Помилка API:', error);
+                    throw error;
+                }
+            }
+
+            buildQueryString(params) {
+                const query = new URLSearchParams();
+                for (let key in params) {
+                    if (params[key] !== null && params[key] !== undefined && params[key] !== '') {
+                        if (Array.isArray(params[key])) {
+                            params[key].forEach(value => query.append(key, value));
+                        } else {
+                            query.append(key, params[key]);
+                        }
+                    }
+                }
+                return query.toString();
+            }
+        }
+
+        // Клас Product
+        class Product {
+            constructor(data) {
+                Object.assign(this, data);
+            }
+
+            getCard() {
+                const stars = '⭐'.repeat(Math.floor(this.rating));
+                return `
+                    <div class="product-card" onclick="shop.showProductDetail(${this.id})">
+                        <img src="${this.image}" alt="${this.name}" class="product-image">
+                        <div class="product-name">${this.name}</div>
+                        <div class="product-price">${this.price.toLocaleString()} грн</div>
+                        <div class="product-rating">${stars} ${this.rating}</div>
+                        <div class="product-reviews">${this.reviews} відгуків</div>
+                        <div class="extra-info">
+                            <p><strong>Бренд:</strong> ${this.brand}</p>
+                            <p><strong>Категорія:</strong> ${this.category}</p>
+                            <p><strong>Наявність:</strong> ${this.inStock ? '✅ В наявності' : '❌ Немає'}</p>
+                            <p>${this.description.substring(0, 100)}...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getDetailView() {
+                const stars = '⭐'.repeat(Math.floor(this.rating));
+                let specsHtml = '';
+                for (let key in this.specs) {
+                    specsHtml += `<p><strong>${key}:</strong> ${this.specs[key]}</p>`;
+                }
+
+                return `
+                    <div class="product-detail">
+                        <img src="${this.image}" alt="${this.name}" class="product-detail-image">
+                        <div class="product-detail-info">
+                            <h2>${this.name}</h2>
+                            <div class="product-rating">${stars} ${this.rating} (${this.reviews} відгуків)</div>
+                            <div class="product-price" style="font-size: 32px; margin: 20px 0;">${this.price.toLocaleString()} грн</div>
+                            <p><strong>Бренд:</strong> ${this.brand}</p>
+                            <p><strong>Категорія:</strong> ${this.category}</p>
+                            <p><strong>Наявність:</strong> ${this.inStock ? '✅ В наявності' : '❌ Немає в наявності'}</p>
+                            <p style="margin-top: 15px;">${this.description}</p>
+                            <h3 style="margin-top: 20px;">Характеристики:</h3>
+                            ${specsHtml}
+                            ${this.inStock ? `<button class="add-to-cart-btn" onclick="shop.addToCart(${this.id})">Додати в кошик</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Клас Cart
+        class Cart {
+            constructor() {
+                this.items = [];
+            }
+
+            addItem(product) {
+                const existingItem = this.items.find(item => item.product.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    this.items.push({ product: product, quantity: 1 });
+                }
+                this.updateCartDisplay();
+            }
+
+            removeItem(productId) {
+                this.items = this.items.filter(item => item.product.id !== productId);
+                this.updateCartDisplay();
+            }
+
+            getTotal() {
+                return this.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            }
+
+            getItemCount() {
+                return this.items.reduce((sum, item) => sum + item.quantity, 0);
+            }
+
+            updateCartDisplay() {
+                document.getElementById('cartCount').textContent = this.getItemCount();
+            }
+
+            getCartHTML() {
+                if (this.items.length === 0) {
+                    return '<div class="empty-cart"><h3>Кошик порожній</h3><p>Додайте товари для покупки</p></div>';
+                }
+
+                let html = '<div class="cart-items">';
+                this.items.forEach(item => {
+                    html += `
+                        <div class="cart-item">
+                            <img src="${item.product.image}" alt="${item.product.name}" class="cart-item-image">
+                            <div class="cart-item-info">
+                                <div class="cart-item-name">${item.product.name}</div>
+                                <div class="cart-item-price">${item.product.price.toLocaleString()} грн × ${item.quantity}</div>
+                            </div>
+                            <button class="remove-btn" onclick="shop.removeFromCart(${item.product.id})">Видалити</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                html += `
+                    <div class="cart-total">
+                        <h3>Загальна сума: ${this.getTotal().toLocaleString()} грн</h3>
+                        <button class="checkout-btn" onclick="shop.checkout()">Оформити замовлення</button>
+                    </div>
+                `;
+                return html;
+            }
+        }
+
+        // Клас Shop
+        class Shop {
+            constructor() {
+                this.api = new ApiService('http://localhost:3000');
+                this.products = [];
+                this.cart = new Cart();
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.loadCategories();
+                    await this.loadBrands();
+                    await this.loadProducts();
+                    this.initEventListeners();
+                } catch (error) {
+                    this.showError('Помилка завантаження даних. Перевірте, чи запущений сервер.');
+                }
+            }
+
+            async loadCategories() {
+                try {
+                    const categories = await this.api.get('/api/categories');
+                    const select = document.getElementById('categoryFilter');
+                    categories.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat;
+                        option.textContent = cat;
+                        select.appendChild(option);
+                    });
+                } catch (error) {
+                    console.error('Помилка завантаження категорій:', error);
+                }
+            }
+
+            async loadBrands() {
+                try {
+                    const brands = await this.api.get('/api/brands');
+                    const container = document.getElementById('brandsContainer');
+                    brands.forEach(brand => {
+                        const div = document.createElement('div');
+                        div.className = 'checkbox-group';
+                        div.innerHTML = `
+                            <input type="checkbox" id="brand${brand}" value="${brand}" class="brand-checkbox">
+                            <label for="brand${brand}">${brand}</label>
+                        `;
+                        container.appendChild(div);
+                    });
+                } catch (error) {
+                    console.error('Помилка завантаження брендів:', error);
+                }
+            }
+
+            async loadProducts() {
+                try {
+                    const params = this.getFilterParams();
+                    const queryString = this.api.buildQueryString(params);
+                    const endpoint = queryString ? `/api/products?${queryString}` : '/api/products';
+                    
+                    const data = await this.api.get(endpoint);
+                    this.products = data.map(p => new Product(p));
+                    this.displayProducts();
+                } catch (error) {
+                    this.showError('Помилка завантаження товарів');
+                    console.error('Помилка завантаження товарів:', error);
+                }
+            }
+
+            getFilterParams() {
+                const params = {};
+                
+                const search = document.getElementById('searchInput').value;
+                if (search) params.search = search;
+
+                const category = document.getElementById('categoryFilter').value;
+                if (category) params.category = category;
+
+                const minPrice = document.getElementById('minPrice').value;
+                if (minPrice) params.minPrice = minPrice;
+
+                const maxPrice = document.getElementById('maxPrice').value;
+                if (maxPrice) params.maxPrice = maxPrice;
+
+                const inStock = document.getElementById('inStockFilter').checked;
+                if (inStock) params.inStock = 'true';
+
+                const brandCheckboxes = document.querySelectorAll('.brand-checkbox:checked');
+                if (brandCheckboxes.length > 0) {
+                    params.brand = Array.from(brandCheckboxes).map(cb => cb.value);
+                }
+
+                const sort = document.getElementById('sortSelect').value;
+                if (sort !== 'default') params.sort = sort;
+
+                return params;
+            }
+
+            initEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', () => this.loadProducts());
+                document.getElementById('categoryFilter').addEventListener('change', () => this.loadProducts());
+                document.getElementById('minPrice').addEventListener('input', () => this.loadProducts());
+                document.getElementById('maxPrice').addEventListener('input', () => this.loadProducts());
+                document.getElementById('inStockFilter').addEventListener('change', () => this.loadProducts());
+                document.getElementById('sortSelect').addEventListener('change', () => this.loadProducts());
+
+                document.getElementById('brandsContainer').addEventListener('change', (e) => {
+                    if (e.target.classList.contains('brand-checkbox')) {
+                        this.loadProducts();
+                    }
+                });
+
+                window.onclick = (event) => {
+                    if (event.target.id === 'productModal') {
+                        this.closeProductModal();
+                    }
+                    if (event.target.id === 'cartModal') {
+                        this.closeCart();
+                    }
+                };
+            }
+
+            displayProducts() {
+                const grid = document.getElementById('productsGrid');
+                const resultCount = document.getElementById('resultCount');
+                
+                resultCount.textContent = `Знайдено товарів: ${this.products.length}`;
+
+                if (this.products.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;"><h3>Товари не знайдені</h3><p>Спробуйте змінити параметри фільтрації</p></div>';
+                    return;
+                }
+
+                grid.innerHTML = this.products.map(product => product.getCard()).join('');
+            }
+
+            async showProductDetail(productId) {
+                try {
+                    const data = await this.api.get(`/api/products/${productId}`);
+                    const product = new Product(data);
+
+                    const modal = document.getElementById('productModal');
+                    const detailDiv = document.getElementById('productDetail');
+                    
+                    detailDiv.innerHTML = product.getDetailView();
+                    modal.style.display = 'block';
+                } catch (error) {
+                    alert('Помилка завантаження деталей товару');
+                    console.error('Помилка завантаження деталей:', error);
+                }
+            }
+
+            closeProductModal() {
+                document.getElementById('productModal').style.display = 'none';
+            }
+
+            async addToCart(productId) {
+                try {
+                    const data = await this.api.get(`/api/products/${productId}`);
+                    const product = new Product(data);
+
+                    this.cart.addItem(product);
+                    alert(`${product.name} додано в кошик!`);
+                    this.closeProductModal();
+                } catch (error) {
+                    alert('Помилка додавання товару в кошик');
+                    console.error('Помилка додавання в кошик:', error);
+                }
+            }
+
+            removeFromCart(productId) {
+                this.cart.removeItem(productId);
+                this.updateCartContent();
+            }
+
+            openCart() {
+                const modal = document.getElementById('cartModal');
+                this.updateCartContent();
+                modal.style.display = 'block';
+            }
+
+            closeCart() {
+                document.getElementById('cartModal').style.display = 'none';
+            }
+
+            updateCartContent() {
+                const cartContent = document.getElementById('cartContent');
+                cartContent.innerHTML = this.cart.getCartHTML();
+            }
+
+            checkout() {
+                if (this.cart.items.length === 0) {
+                    alert('Кошик порожній!');
+                    return;
+                }
+
+                const total = this.cart.getTotal();
+                const itemCount = this.cart.getItemCount();
+                
+                if (confirm(`Оформити замовлення на суму ${total.toLocaleString()} грн (${itemCount} товарів)?`)) {
+                    alert('Дякуємо за покупку! Ваше замовлення прийнято в обробку.');
+                    this.cart.items = [];
+                    this.cart.updateCartDisplay();
+                    this.closeCart();
+                }
+            }
+
+            showError(message) {
+                const grid = document.getElementById('productsGrid');
+                grid.innerHTML = `<div class="error">${message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            shop = new Shop();
+        });
+    </script>
+</body>
+</html>
